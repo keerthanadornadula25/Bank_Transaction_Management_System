@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Bank Transaction Management System{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+
+            <!-- ================================================================
+                 QUICK DEMO ROLE LOGIN - HIGHLIGHTED SECTION FOR EXAMINATION
+                 ================================================================ -->
+            <div class="quick-demo-container shadow-sm">
+                <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+                    <div>
+                        <h5 class="fw-bold text-navy mb-0">
+                            <i class="bi bi-stars text-warning me-2"></i>QUICK DEMO LOGIN – SELECT YOUR ROLE
+                        </h5>
+                        <p class="text-muted small mb-0">
+                            Click any role below to authenticate instantly with verified database credentials for examination demonstration.
+                        </p>
+                    </div>
+                    <span class="badge bg-primary px-3 py-2">College Demo Fast-Track</span>
+                </div>
+
+                <div class="row g-3">
+                    <!-- 1. Customer -->
+                    <div class="col-6 col-md">
+                        <a href="{{ url_for('auth.quick_demo', role_name='CUSTOMER') }}" class="text-decoration-none">
+                            <div class="demo-card">
+                                <div class="demo-icon text-success"><i class="bi bi-person-check-fill"></i></div>
+                                <div class="demo-role-title">1. Customer</div>
+                                <div class="small text-muted mb-2">Rajesh Kumar</div>
+                                <div class="demo-credentials">
+                                    <span>rajesh_kumar</span><br>
+                                    <span class="text-primary">Customer@123</span>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+
+                    <!-- 2. Bank Teller -->
+                    <div class="col-6 col-md">
+                        <a href="{{ url_for('auth.quick_demo', role_name='TELLER') }}" class="text-decoration-none">
+                            <div class="demo-card">
+                                <div class="demo-icon text-info"><i class="bi bi-cash-stack"></i></div>
+                                <div class="demo-role-title">2. Bank Teller</div>
+                                <div class="small text-muted mb-2">Suresh Joshi</div>
+                                <div class="demo-credentials">
+                                    <span>teller_suresh</span><br>
+                                    <span class="text-primary">Teller@123</span>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+
+                    <!-- 3. Branch Manager -->
+                    <div class="col-6 col-md">
+                        <a href="{{ url_for('auth.quick_demo', role_name='MANAGER') }}" class="text-decoration-none">
+                            <div class="demo-card">
+                                <div class="demo-icon text-primary"><i class="bi bi-shield-check"></i></div>
+                                <div class="demo-role-title">3. Manager</div>
+                                <div class="small text-muted mb-2">Priya Nambiar</div>
+                                <div class="demo-credentials">
+                                    <span>manager_priya</span><br>
+                                    <span class="text-primary">Manager@123</span>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+
+                    <!-- 4. Administrator -->
+                    <div class="col-6 col-md">
+                        <a href="{{ url_for('auth.quick_demo', role_name='ADMIN') }}" class="text-decoration-none">
+                            <div class="demo-card">
+                                <div class="demo-icon text-danger"><i class="bi bi-gear-fill"></i></div>
+                                <div class="demo-role-title">4. Administrator</div>
+                                <div class="small text-muted mb-2">Vikram Malhotra</div>
+                                <div class="demo-credentials">
+                                    <span>admin_vikram</span><br>
+                                    <span class="text-primary">Admin@123</span>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+
+                    <!-- 5. Auditor -->
+                    <div class="col-6 col-md">
+                        <a href="{{ url_for('auth.quick_demo', role_name='AUDITOR') }}" class="text-decoration-none">
+                            <div class="demo-card">
+                                <div class="demo-icon text-secondary"><i class="bi bi-clipboard2-check-fill"></i></div>
+                                <div class="demo-role-title">5. Auditor</div>
+                                <div class="small text-muted mb-2">Anita Desai</div>
+                                <div class="demo-credentials">
+                                    <span>auditor_anita</span><br>
+                                    <span class="text-primary">Auditor@123</span>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Standard Manual Login Form -->
+            <div class="row justify-content-center">
+                <div class="col-md-7 col-lg-6">
+                    <div class="btms-card p-4 p-md-5">
+                        <div class="text-center mb-4">
+                            <div class="text-primary fs-1 mb-2"><i class="bi bi-shield-lock-fill"></i></div>
+                            <h4 class="fw-bold text-navy">Manual Account Login</h4>
+                            <p class="text-muted small">Sign in using your assigned username and password</p>
+                        </div>
+
+                        <form method="POST" action="{{ url_for('auth.login') }}">
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Username</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                    <input type="text" name="username" class="form-control" placeholder="Enter username" required autofocus>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Password</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                                    <input type="password" name="password" id="password" class="form-control" placeholder="Enter password" required>
+                                    <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="rememberMe">
+                                    <label class="form-check-label small text-muted" for="rememberMe">Remember me</label>
+                                </div>
+                                <a href="#" class="small text-primary text-decoration-none" data-bs-toggle="modal" data-bs-target="#forgotPwModal">
+                                    Forgot Password?
+                                </a>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary-btms w-100 py-2">
+                                <i class="bi bi-box-arrow-in-right me-2"></i> Sign In to Portal
+                            </button>
+                        </form>
+
+                        <div class="text-center mt-4 pt-3 border-top">
+                            <span class="small text-muted">Don't have a customer account?</span>
+                            <a href="{{ url_for('auth.register') }}" class="small fw-semibold text-primary ms-1">Register as New Customer</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Forgot Password Information Modal -->
+<div class="modal fade" id="forgotPwModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold text-navy"><i class="bi bi-key-fill text-warning me-2"></i>Account Recovery Information</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body small text-muted">
+                <p>For security reasons in this academic project demonstration, password resets must be requested through the <strong>System Administrator</strong>.</p>
+                <div class="alert alert-info py-2">
+                    <strong>Demo Passwords:</strong>
+                    <ul class="mb-0 mt-1 ps-3">
+                        <li>Customer: <code>Customer@123</code></li>
+                        <li>Teller: <code>Teller@123</code></li>
+                        <li>Manager: <code>Manager@123</code></li>
+                        <li>Admin: <code>Admin@123</code></li>
+                        <li>Auditor: <code>Auditor@123</code></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,332 @@
+{% extends "base.html" %}
+
+{% block title %}BTMS - Smart Banking, Secure Transactions, Better Experience{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container py-4">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <span class="hero-badge">
+                    <i class="bi bi-shield-lock-fill me-1"></i> College Software Engineering Demonstration
+                </span>
+                <h1 class="hero-heading">Smart Banking. Secure Transactions. Better Experience.</h1>
+                <p class="hero-lead">
+                    Bank Transaction Management System provides a secure and efficient platform to manage accounts, deposits, withdrawals, fund transfers and transaction history.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-warning btn-lg fw-bold px-4 shadow">
+                        <i class="bi bi-box-arrow-in-right me-2"></i> Access Bank Portal
+                    </a>
+                    <a href="#services" class="btn btn-outline-light btn-lg px-4">
+                        <i class="bi bi-arrow-down-circle me-2"></i> Explore Services
+                    </a>
+                </div>
+
+                <div class="row mt-5 pt-3 g-3 text-white-50 border-top border-white border-opacity-10">
+                    <div class="col-4">
+                        <h4 class="text-white fw-bold mb-0">5</h4>
+                        <span class="small">Dedicated Roles</span>
+                    </div>
+                    <div class="col-4">
+                        <h4 class="text-white fw-bold mb-0">100%</h4>
+                        <span class="small">ACID Compliant</span>
+                    </div>
+                    <div class="col-4">
+                        <h4 class="text-white fw-bold mb-0">₹0.00</h4>
+                        <span class="small">Zero Ledger Errors</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5 text-center">
+                <div class="bg-white bg-opacity-10 p-4 rounded-4 shadow-lg border border-white border-opacity-25 backdrop-blur">
+                    <div class="text-center mb-3">
+                        <i class="bi bi-bank2 text-warning display-1"></i>
+                    </div>
+                    <h4 class="text-white fw-bold">Live Examination Portal</h4>
+                    <p class="text-white-50 small mb-4">
+                        Test and evaluate the 5 stakeholder roles with instant seeded demo accounts directly from the login page.
+                    </p>
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('auth.login') }}" class="btn btn-light fw-semibold text-primary">
+                            <i class="bi bi-person-badge-fill me-2"></i> 1-Click Demo Login
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- About Section -->
+<section class="py-5" id="about">
+    <div class="container py-4">
+        <div class="text-center max-w-700 mx-auto mb-5">
+            <span class="text-primary fw-semibold text-uppercase small">Software Engineering Project</span>
+            <h2 class="fw-bold mt-1 text-navy">About Bank Transaction Management System</h2>
+            <p class="text-muted">
+                A modern, full-stack educational web application designed to demonstrate robust database consistency, multi-role authorization, and financial security principles.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="btms-card h-100">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="bg-danger-subtle text-danger p-3 rounded-circle">
+                            <i class="bi bi-exclamation-triangle-fill fs-4"></i>
+                        </div>
+                        <h5 class="fw-bold mb-0">Problems in Traditional Banking</h5>
+                    </div>
+                    <ul class="text-muted ps-3 small d-flex flex-column gap-2 mb-0">
+                        <li>Manual ledger entries and spreadsheets are prone to calculation mistakes and balance mismatch.</li>
+                        <li>Delays in counter deposits and transfers lead to long queues and poor customer experience.</li>
+                        <li>Customers must physically visit branches to check balances and transaction history.</li>
+                        <li>Duplicate or misplaced paper vouchers complicate audits and dispute resolution.</li>
+                        <li>Lack of atomic database locking can cause partial transaction failures (debited but not credited).</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="btms-card h-100">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="bg-success-subtle text-success p-3 rounded-circle">
+                            <i class="bi bi-shield-check fs-4"></i>
+                        </div>
+                        <h5 class="fw-bold mb-0">How BTMS Solves These Issues</h5>
+                    </div>
+                    <ul class="text-muted ps-3 small d-flex flex-column gap-2 mb-0">
+                        <li><strong>Automated ACID Transactions:</strong> Row-level locking (<span class="font-monospace">SELECT ... FOR UPDATE</span>) guarantees debit and credit succeed together.</li>
+                        <li><strong>Exact Mathematical Balance:</strong> Real-time closing balance verification prevents discrepancies.</li>
+                        <li><strong>Role-Based Access Control:</strong> Strict boundaries between Customers, Tellers, Managers, Administrators, and Auditors.</li>
+                        <li><strong>High-Value Transfer Oversight:</strong> Automated threshold escalation requires Branch Manager authorization.</li>
+                        <li><strong>Tamper-Evident Audit Logs:</strong> Every authentication and financial operation is immutably logged.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Services Section -->
+<section class="py-5 bg-white border-top border-bottom" id="services">
+    <div class="container py-4">
+        <div class="text-center mb-5">
+            <span class="text-primary fw-semibold text-uppercase small">Core Banking Capabilities</span>
+            <h2 class="fw-bold mt-1 text-navy">Comprehensive Banking Services</h2>
+            <p class="text-muted">Designed for end-to-end digital transaction handling</p>
+        </div>
+
+        <div class="row g-4">
+            <!-- 1. Account Management -->
+            <div class="col-md-4">
+                <div class="btms-card h-100 p-4">
+                    <div class="text-primary mb-3">
+                        <i class="bi bi-person-lines-fill fs-1"></i>
+                    </div>
+                    <h5 class="fw-bold">1. Account Management</h5>
+                    <p class="text-muted small">
+                        Create and manage Savings and Current accounts with unique 16-digit account numbers and Active/Frozen/Closed lifecycles.
+                    </p>
+                </div>
+            </div>
+
+            <!-- 2. Cash Deposits -->
+            <div class="col-md-4">
+                <div class="btms-card h-100 p-4">
+                    <div class="text-success mb-3">
+                        <i class="bi bi-box-arrow-in-down-right fs-1"></i>
+                    </div>
+                    <h5 class="fw-bold">2. Cash Deposits</h5>
+                    <p class="text-muted small">
+                        Perform immediate cash deposits with KYC verification, unique reference numbers, automated receipts, and instant balance updates.
+                    </p>
+                </div>
+            </div>
+
+            <!-- 3. Cash Withdrawals -->
+            <div class="col-md-4">
+                <div class="btms-card h-100 p-4">
+                    <div class="text-danger mb-3">
+                        <i class="bi bi-box-arrow-up-right fs-1"></i>
+                    </div>
+                    <h5 class="fw-bold">3. Cash Withdrawals</h5>
+                    <p class="text-muted small">
+                        Atomic cash withdrawals with strict balance checks, daily limit controls, and automated rollback on insufficient funds.
+                    </p>
+                </div>
+            </div>
+
+            <!-- 4. Fund Transfers -->
+            <div class="col-md-4">
+                <div class="btms-card h-100 p-4">
+                    <div class="text-primary mb-3">
+                        <i class="bi bi-arrow-left-right fs-1"></i>
+                    </div>
+                    <h5 class="fw-bold">4. Fund Transfers</h5>
+                    <p class="text-muted small">
+                        Secure inter-account transfers with live receiver lookup, confirmation modals, simulated OTP authorization, and high-value manager review.
+                    </p>
+                </div>
+            </div>
+
+            <!-- 5. Balance Enquiry -->
+            <div class="col-md-4">
+                <div class="btms-card h-100 p-4">
+                    <div class="text-warning mb-3">
+                        <i class="bi bi-calculator-fill fs-1"></i>
+                    </div>
+                    <h5 class="fw-bold">5. Balance Enquiry</h5>
+                    <p class="text-muted small">
+                        Transparent balance formula audit (<span class="font-monospace">Closing = Opening + Deposits - Withdrawals - Transfers Out + Transfers In</span>) guaranteeing accuracy.
+                    </p>
+                </div>
+            </div>
+
+            <!-- 6. Transaction Statements -->
+            <div class="col-md-4">
+                <div class="btms-card h-100 p-4">
+                    <div class="text-info mb-3">
+                        <i class="bi bi-file-earmark-spreadsheet-fill fs-1"></i>
+                    </div>
+                    <h5 class="fw-bold">6. Transaction Statements</h5>
+                    <p class="text-muted small">
+                        Filterable transaction history with date ranges, transaction types, status badges, CSV export, and print-ready receipts.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5" id="features">
+    <div class="container py-4">
+        <div class="text-center mb-5">
+            <span class="text-primary fw-semibold text-uppercase small">Enterprise Security & Compliance</span>
+            <h2 class="fw-bold mt-1 text-navy">Key Architectural Features</h2>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="d-flex gap-3">
+                    <div class="text-primary fs-3"><i class="bi bi-key-fill"></i></div>
+                    <div>
+                        <h6 class="fw-bold mb-1">Secure Authentication</h6>
+                        <p class="text-muted small">Werkzeug cryptographic password hashing, Flask session management, and brute-force temporary lockout.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="d-flex gap-3">
+                    <div class="text-primary fs-3"><i class="bi bi-people-fill"></i></div>
+                    <div>
+                        <h6 class="fw-bold mb-1">Role-Based Access (RBAC)</h6>
+                        <p class="text-muted small">Strict backend authorization for Customer, Teller, Branch Manager, Administrator, and Auditor.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="d-flex gap-3">
+                    <div class="text-primary fs-3"><i class="bi bi-cpu-fill"></i></div>
+                    <div>
+                        <h6 class="fw-bold mb-1">Atomic ACID Transactions</h6>
+                        <p class="text-muted small">InnoDB row locks in consistent order prevent race conditions and eliminate double-spend hazards.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="d-flex gap-3">
+                    <div class="text-primary fs-3"><i class="bi bi-speedometer"></i></div>
+                    <div>
+                        <h6 class="fw-bold mb-1">Real-Time Balances</h6>
+                        <p class="text-muted small">Sub-second balance updates using Python Decimal arithmetic without floating-point rounding errors.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="d-flex gap-3">
+                    <div class="text-primary fs-3"><i class="bi bi-activity"></i></div>
+                    <div>
+                        <h6 class="fw-bold mb-1">Transaction Monitoring</h6>
+                        <p class="text-muted small">Automatic tracking of failed attempts, daily transfer limits, and pending high-value approvals.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="d-flex gap-3">
+                    <div class="text-primary fs-3"><i class="bi bi-journal-text"></i></div>
+                    <div>
+                        <h6 class="fw-bold mb-1">Immutable Audit Logging</h6>
+                        <p class="text-muted small">Complete audit trail capturing user ID, timestamp, client IP, action, and reference identifiers.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Contact Demonstration Form Section -->
+<section class="py-5 bg-white border-top" id="contact">
+    <div class="container py-4">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-5">
+                <span class="text-primary fw-semibold text-uppercase small">Demonstration Feedback</span>
+                <h2 class="fw-bold text-navy">College Presentation Contact Form</h2>
+                <p class="text-muted small">
+                    This form is provided as an interactive demonstration module for the college examination presentation. Submissions are processed and confirmed directly in the application.
+                </p>
+                <div class="mt-4 d-flex flex-column gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="bi bi-geo-alt-fill text-primary fs-5"></i>
+                        <span class="small text-muted">Department of Computer Science & Engineering</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="bi bi-code-slash text-primary fs-5"></i>
+                        <span class="small text-muted">Software Engineering Examination Project</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="btms-card p-4">
+                    <h5 class="fw-bold mb-3">Send Demonstration Feedback</h5>
+                    <form method="POST" action="{{ url_for('auth.contact') }}">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Your Name</label>
+                                <input type="text" name="name" class="form-control" placeholder="e.g. External Examiner" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Email Address</label>
+                                <input type="email" name="email" class="form-control" placeholder="examiner@college.edu" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Subject</label>
+                                <input type="text" name="subject" class="form-control" placeholder="BTMS Project Demonstration Feedback" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Message</label>
+                                <textarea name="message" class="form-control" rows="3" placeholder="Enter evaluation remarks or feedback..." required></textarea>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary-btms w-100">
+                                    <i class="bi bi-send me-1"></i> Submit Feedback
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

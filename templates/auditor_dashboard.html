@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}Compliance Auditor Dashboard - BTMS Banking{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+    <!-- Auditor Sidebar -->
+    <aside class="dashboard-sidebar">
+        <div class="px-4 py-2 border-bottom border-secondary border-opacity-25 mb-3">
+            <span class="badge bg-secondary-subtle text-light small px-2 py-1">Compliance & Audit</span>
+            <div class="fw-bold text-white fs-6 mt-1 text-truncate">{{ user.name }}</div>
+            <span class="small text-secondary"><i class="bi bi-eye text-info me-1"></i>Strictly Read-Only Access</span>
+        </div>
+
+        <span class="sidebar-heading">Compliance Views</span>
+        <ul class="sidebar-menu">
+            <li><a href="{{ url_for('auditor.dashboard') }}" class="sidebar-link active"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+            <li><a href="#auditTxnSection" class="sidebar-link"><i class="bi bi-receipt"></i> Transaction Records</a></li>
+            <li><a href="#auditLogsSection" class="sidebar-link"><i class="bi bi-journal-text"></i> Audit Logs</a></li>
+            <li><a href="#auditFailedSection" class="sidebar-link"><i class="bi bi-shield-slash"></i> Failed Transaction Logs</a></li>
+        </ul>
+
+        <span class="sidebar-heading">Reports & Exports</span>
+        <ul class="sidebar-menu">
+            <li><a href="{{ url_for('auditor.export_compliance_report') }}" class="sidebar-link text-info"><i class="bi bi-download"></i> Export Compliance CSV</a></li>
+        </ul>
+
+        <div class="mt-auto p-3">
+            <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger btn-sm w-100">
+                <i class="bi bi-box-arrow-right me-1"></i> Logout
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <section class="dashboard-content">
+        <!-- Read-Only Enforcement Notice Banner -->
+        <div class="alert alert-secondary d-flex align-items-center justify-content-between mb-4 border-secondary shadow-sm">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-shield-lock-fill fs-4 text-info"></i>
+                <div>
+                    <h6 class="fw-bold mb-0">Strictly Read-Only Compliance Portal</h6>
+                    <span class="small text-muted">Auditors have read-only permissions enforced at both the UI and backend HTTP layer. Modifying or deleting records is prohibited.</span>
+                </div>
+            </div>
+            <a href="{{ url_for('auditor.export_compliance_report') }}" class="btn btn-outline-dark btn-sm">
+                <i class="bi bi-file-earmark-arrow-down me-1"></i> Export Report
+            </a>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+            <div>
+                <h3 class="fw-bold text-navy mb-1">Auditor: {{ user.name }}</h3>
+                <span class="text-muted small">Verify transactional consistency, examine failed transaction reasons, and inspect immutable system audit logs.</span>
+            </div>
+        </div>
+
+        <!-- 4 Auditor Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-xl-3">
+                <div class="btms-card stat-card mb-0">
+                    <span class="stat-label">Total Transactions</span>
+                    <div class="stat-value text-primary">{{ total_txns }}</div>
+                    <div class="mt-2 small text-muted">Cumulative bank ledger</div>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-xl-3">
+                <div class="btms-card stat-card green mb-0">
+                    <span class="stat-label">Completed</span>
+                    <div class="stat-value text-success">{{ completed_count }}</div>
+                    <div class="mt-2 small text-muted">100% ACID committed</div>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-xl-3">
+                <div class="btms-card stat-card red mb-0">
+                    <span class="stat-label">Failed Attempts</span>
+                    <div class="stat-value text-danger">{{ failed_count }}</div>
+                    <div class="mt-2 small text-muted">Prevented anomalies</div>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-xl-3">
+                <div class="btms-card stat-card mb-0">
+                    <span class="stat-label">Reversed Records</span>
+                    <div class="stat-value text-secondary">{{ reversed_count }}</div>
+                    <div class="mt-2 small text-muted">Reversal entries</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart and Integrity Statistics -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-5">
+                <div class="btms-card h-100">
+                    <h5 class="fw-bold text-navy mb-3">Transaction Execution Integrity</h5>
+                    <canvas id="auditorComplianceChart" height="180"></canvas>
+                </div>
+            </div>
+
+            <!-- Failed Transaction Audit Log -->
+            <div class="col-lg-7" id="auditFailedSection">
+                <div class="btms-card h-100">
+                    <h5 class="fw-bold text-danger mb-3"><i class="bi bi-shield-x me-2"></i>Failed Transaction Anomaly Log</h5>
+                    <div class="table-responsive" style="max-height: 250px; overflow-y: auto;">
+                        <table class="btms-table">
+                            <thead>
+                                <tr>
+                                    <th>Log ID</th>
+                                    <th>Timestamp</th>
+                                    <th>Amount</th>
+                                    <th>Type</th>
+                                    <th>Failure Reason</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for fail in failed_txns %}
+                                <tr>
+                                    <td class="font-monospace small">#{{ fail.log_id }}</td>
+                                    <td class="small">{{ fail.attempted_at | datetime_in }}</td>
+                                    <td class="fw-bold text-danger">{{ fail.amount | inr }}</td>
+                                    <td><span class="badge bg-secondary">{{ fail.transaction_type }}</span></td>
+                                    <td class="small text-danger fw-semibold">{{ fail.reason }}</td>
+                                </tr>
+                                {% else %}
+                                <tr><td colspan="5" class="text-center text-muted py-3">No failed transaction anomalies recorded.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Audit Trail -->
+        <div class="btms-card" id="auditLogsSection">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold text-navy mb-0"><i class="bi bi-journal-text text-primary me-2"></i>Immutable System Activity Audit Trail</h5>
+                <a href="{{ url_for('auditor.export_compliance_report') }}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-download me-1"></i> Export Audit Trail (CSV)
+                </a>
+            </div>
+            <div class="table-responsive" style="max-height: 350px; overflow-y: auto;">
+                <table class="btms-table">
+                    <thead>
+                        <tr>
+                            <th>Log ID</th>
+                            <th>Timestamp</th>
+                            <th>Username</th>
+                            <th>Action</th>
+                            <th>Reference ID</th>
+                            <th>Audit Remarks</th>
+                            <th>Client IP</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in audit_logs %}
+                        <tr>
+                            <td class="font-monospace small">#{{ log.log_id }}</td>
+                            <td class="small">{{ log.activity_date | datetime_in }}</td>
+                            <td class="fw-bold">{{ log.username }}</td>
+                            <td><span class="badge bg-primary-subtle text-primary">{{ log.action }}</span></td>
+                            <td class="small font-monospace text-muted">{{ log.reference_id or '-' }}</td>
+                            <td class="small">{{ log.remarks }}</td>
+                            <td class="small font-monospace text-muted">{{ log.ip_address }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </section>
+</div>
+{% endblock %}

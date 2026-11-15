@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}BTMS - Bank Transaction Management System{% endblock %}</title>
+
+    <!-- Bootstrap 5 CSS (CDN) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons (CDN) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Chart.js (CDN) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+
+    <!-- Custom Banking Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <nav class="navbar navbar-expand-lg btms-navbar sticky-top">
+        <div class="container-fluid px-lg-4">
+            <a class="navbar-brand btms-brand" href="{{ url_for('auth.home') }}">
+                <i class="bi bi-shield-check"></i>
+                <span>BTMS <span class="fw-light small text-info opacity-75">| Bank Portal</span></span>
+            </a>
+            <button class="navbar-toggler text-white" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
+                <i class="bi bi-list"></i>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarMain">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('auth.home') }}"><i class="bi bi-house-door me-1"></i> Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('auth.about') }}"><i class="bi bi-info-circle me-1"></i> About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('auth.services') }}"><i class="bi bi-grid me-1"></i> Services</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('auth.contact') }}"><i class="bi bi-envelope me-1"></i> Contact</a>
+                    </li>
+                </ul>
+
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
+                    {% if session.get('user') %}
+                        <li class="nav-item">
+                            <a class="nav-link text-warning fw-semibold" href="{{ url_for('auth.role_dashboard') }}">
+                                <i class="bi bi-speedometer2 me-1"></i> {{ session['user']['role'] }} Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-white d-flex align-items-center gap-2" href="#" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-circle fs-5"></i>
+                                <span>{{ session['user']['name'] }}</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow">
+                                {% if session['user']['role'] == 'CUSTOMER' %}
+                                    <li><a class="dropdown-item" href="{{ url_for('customer.profile') }}"><i class="bi bi-person me-2"></i>My Profile</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('account.balance_enquiry') }}"><i class="bi bi-wallet2 me-2"></i>Balance Enquiry</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('transaction.history') }}"><i class="bi bi-clock-history me-2"></i>Transaction History</a></li>
+                                {% endif %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="btn btn-outline-light btn-sm px-3" href="{{ url_for('auth.login') }}">
+                                <i class="bi bi-box-arrow-in-right me-1"></i> Login
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-primary-btms btn-sm px-3" href="{{ url_for('auth.register') }}">
+                                <i class="bi bi-person-plus me-1"></i> Register
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Standby Mode Informational Banner -->
+    {% if is_standby %}
+    <div class="bg-warning-subtle text-dark border-bottom border-warning py-1 px-3 text-center small">
+        <i class="bi bi-info-circle-fill text-warning me-1"></i>
+        <strong>College Demonstration Standby Mode:</strong> Running with zero-config in-memory database simulation. Connect live MySQL Server (Port 3306) to activate InnoDB hardware persistence.
+    </div>
+    {% endif %}
+
+    <!-- Flash Alert Messages -->
+    <div class="container-fluid px-lg-4 mt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+                        {% if category == 'success' %}<i class="bi bi-check-circle-fill me-2"></i>
+                        {% elif category == 'danger' %}<i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        {% elif category == 'warning' %}<i class="bi bi-exclamation-circle-fill me-2"></i>
+                        {% else %}<i class="bi bi-info-circle-fill me-2"></i>{% endif %}
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Content Block -->
+    <main class="flex-grow-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="btms-footer">
+        <div class="container-fluid px-lg-4">
+            <div class="row g-4 mb-4">
+                <div class="col-md-5">
+                    <h5 class="text-white fw-bold d-flex align-items-center gap-2">
+                        <i class="bi bi-shield-check text-info"></i> BTMS Banking Portal
+                    </h5>
+                    <p class="small text-secondary mb-3">
+                        Bank Transaction Management System (BTMS) is an academic Software Engineering demonstration project designed to showcase ACID-compliant transactions, layered architecture, and secure role-based access control.
+                    </p>
+                    <span class="badge bg-secondary">Academic Demonstration Project</span>
+                </div>
+                <div class="col-md-3">
+                    <h6 class="text-white fw-semibold mb-3">Quick Links</h6>
+                    <ul class="list-unstyled small d-flex flex-column gap-2">
+                        <li><a href="{{ url_for('auth.home') }}">Home</a></li>
+                        <li><a href="{{ url_for('auth.about') }}">About Project</a></li>
+                        <li><a href="{{ url_for('auth.services') }}">Banking Services</a></li>
+                        <li><a href="{{ url_for('auth.contact') }}">Contact Form</a></li>
+                        <li><a href="{{ url_for('auth.login') }}">Quick Demo Login</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h6 class="text-white fw-semibold mb-3">Technology Stack</h6>
+                    <ul class="list-unstyled small text-secondary d-flex flex-column gap-1">
+                        <li><i class="bi bi-check2 text-success me-2"></i>Python Flask Layered Architecture</li>
+                        <li><i class="bi bi-check2 text-success me-2"></i>MySQL InnoDB Engine (Row-Level Locking)</li>
+                        <li><i class="bi bi-check2 text-success me-2"></i>Werkzeug Secure Password Hashing</li>
+                        <li><i class="bi bi-check2 text-success me-2"></i>Bootstrap 5 & Vanilla JavaScript</li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="border-secondary my-3 opacity-25">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center small text-secondary">
+                <p class="mb-0">&copy; {{ current_year }} Bank Transaction Management System (BTMS). All rights reserved.</p>
+                <p class="mb-0">Designed for College Examination & Presentation.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 Bundle JS (CDN) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/transactions.js') }}"></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

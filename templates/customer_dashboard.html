@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block title %}Customer Dashboard - BTMS Banking{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+    <!-- Customer Sidebar Navigation -->
+    <aside class="dashboard-sidebar">
+        <div class="px-4 py-2 border-bottom border-secondary border-opacity-25 mb-3">
+            <span class="badge bg-success-subtle text-success small px-2 py-1">Customer Portal</span>
+            <div class="fw-bold text-white fs-6 mt-1 text-truncate">{{ user.name }}</div>
+            <span class="small text-secondary">A/C: {{ primary_acc.masked_number if primary_acc else 'N/A' }}</span>
+        </div>
+
+        <span class="sidebar-heading">Navigation</span>
+        <ul class="sidebar-menu">
+            <li><a href="{{ url_for('customer.dashboard') }}" class="sidebar-link active"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+            <li><a href="{{ url_for('customer.profile') }}" class="sidebar-link"><i class="bi bi-person"></i> My Profile</a></li>
+            <li><a href="{{ url_for('customer.my_accounts') }}" class="sidebar-link"><i class="bi bi-wallet2"></i> My Accounts</a></li>
+        </ul>
+
+        <span class="sidebar-heading">Banking Services</span>
+        <ul class="sidebar-menu">
+            <li><a href="{{ url_for('transaction.deposit') }}" class="sidebar-link"><i class="bi bi-box-arrow-in-down-right"></i> Deposit</a></li>
+            <li><a href="{{ url_for('transaction.withdrawal') }}" class="sidebar-link"><i class="bi bi-box-arrow-up-right"></i> Withdrawal</a></li>
+            <li><a href="{{ url_for('transfer.transfer') }}" class="sidebar-link"><i class="bi bi-arrow-left-right"></i> Fund Transfer</a></li>
+            <li><a href="{{ url_for('account.balance_enquiry') }}" class="sidebar-link"><i class="bi bi-calculator"></i> Balance Enquiry</a></li>
+        </ul>
+
+        <span class="sidebar-heading">Records & Statements</span>
+        <ul class="sidebar-menu">
+            <li><a href="{{ url_for('transaction.history') }}" class="sidebar-link"><i class="bi bi-clock-history"></i> Transaction History</a></li>
+            <li><a href="{{ url_for('transaction.statements') }}" class="sidebar-link"><i class="bi bi-file-earmark-text"></i> Mini Statement</a></li>
+        </ul>
+
+        <div class="mt-auto p-3">
+            <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger btn-sm w-100">
+                <i class="bi bi-box-arrow-right me-1"></i> Logout
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <section class="dashboard-content">
+        <!-- KYC Warning Alert if Pending -->
+        {% if user.kyc_status == 'Pending' %}
+        <div class="alert alert-warning d-flex align-items-center gap-3 mb-4 shadow-sm">
+            <i class="bi bi-exclamation-triangle-fill fs-3 text-warning"></i>
+            <div>
+                <h6 class="fw-bold mb-1">KYC Verification Pending</h6>
+                <p class="small mb-0">Your identity documents are pending verification by the bank teller. Financial transactions (deposits, withdrawals, and transfers) are temporarily disabled.</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Welcome Banner -->
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+            <div>
+                <h3 class="fw-bold text-navy mb-1">Welcome back, {{ user.name }}</h3>
+                <span class="text-muted small">Here is your digital account summary and financial overview.</span>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('transfer.transfer') }}" class="btn btn-primary-btms btn-sm">
+                    <i class="bi bi-send me-1"></i> Quick Transfer
+                </a>
+                <a href="{{ url_for('account.balance_enquiry') }}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-wallet2 me-1"></i> Balance Check
+                </a>
+            </div>
+        </div>
+
+        <!-- Metric Stat Cards -->
+        <div class="row g-3 mb-4">
+            <!-- Balance Card -->
+            <div class="col-sm-6 col-xl-3">
+                <div class="btms-card stat-card mb-0">
+                    <span class="stat-label">Current Balance</span>
+                    <div class="stat-value text-primary">{{ current_balance | inr }}</div>
+                    <div class="mt-2 d-flex justify-content-between align-items-center small text-muted">
+                        <span>A/C: {{ primary_acc.masked_number if primary_acc else 'N/A' }}</span>
+                        <span class="badge bg-success-subtle text-success">{{ primary_acc.account_status if primary_acc else 'Active' }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Account Type Card -->
+            <div class="col-sm-6 col-xl-3">
+                <div class="btms-card stat-card mb-0">
+                    <span class="stat-label">Account Type</span>
+                    <div class="stat-value">{{ primary_acc.account_type if primary_acc else 'Savings' }}</div>
+                    <div class="mt-2 d-flex justify-content-between align-items-center small text-muted">
+                        <span>Branch: Mumbai Main</span>
+                        <span class="badge bg-info-subtle text-info">{{ user.kyc_status }} KYC</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Total Deposits Card -->
+            <div class="col-sm-6 col-xl-3">
+                <div class="btms-card stat-card green mb-0">
+                    <span class="stat-label">Total Deposits</span>
+                    <div class="stat-value text-success">{{ total_deposits | inr }}</div>
+                    <div class="mt-2 small text-muted">Verified credits into account</div>
+                </div>
+            </div>
+
+            <!-- Total Withdrawals Card -->
+            <div class="col-sm-6 col-xl-3">
+                <div class="btms-card stat-card red mb-0">
+                    <span class="stat-label">Total Outflow</span>
+                    <div class="stat-value text-danger">{{ total_withdrawals | inr }}</div>
+                    <div class="mt-2 small text-muted">Withdrawals & transfers out</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts and Notifications Row -->
+        <div class="row g-4 mb-4">
+            <!-- Cash Flow Chart -->
+            <div class="col-lg-8">
+                <div class="btms-card h-100">
+                    <h5 class="fw-bold text-navy mb-3">Financial Cash Flow Analysis</h5>
+                    <canvas id="customerFlowChart" height="120"></canvas>
+                </div>
+            </div>
+
+            <!-- Notifications & Alerts Box -->
+            <div class="col-lg-4">
+                <div class="btms-card h-100">
+                    <h5 class="fw-bold text-navy mb-3 d-flex align-items-center justify-content-between">
+                        <span><i class="bi bi-bell-fill text-warning me-2"></i>Notifications</span>
+                        <span class="badge bg-primary rounded-pill small">{{ notifications | length }}</span>
+                    </h5>
+                    <div class="d-flex flex-column gap-2" style="max-height: 280px; overflow-y: auto;">
+                        {% for notif in notifications %}
+                            <div class="p-2 border rounded notification-item {% if not notif.is_read %}bg-light border-primary{% endif %}">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <strong class="small text-navy">{{ notif.title }}</strong>
+                                    {% if not notif.is_read %}
+                                    <button class="btn btn-link btn-sm p-0 text-muted" onclick="markAsRead({{ notif.notification_id }}, this)" title="Mark read">
+                                        <i class="bi bi-check2"></i>
+                                    </button>
+                                    {% endif %}
+                                </div>
+                                <p class="small text-muted mb-1">{{ notif.message }}</p>
+                                <span class="small text-secondary" style="font-size: 0.75rem;">{{ notif.created_at | datetime_in }}</span>
+                            </div>
+                        {% else %}
+                            <p class="text-muted small text-center my-4">No new notifications.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Transactions Table -->
+        <div class="btms-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold text-navy mb-0">Recent Account Activity</h5>
+                <a href="{{ url_for('transaction.history') }}" class="btn btn-outline-primary btn-sm">
+                    View Full Statement <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="btms-table">
+                    <thead>
+                        <tr>
+                            <th>Reference No</th>
+                            <th>Date & Time</th>
+                            <th>Type</th>
+                            <th>Description</th>
+                            <th>Amount</th>
+                            <th>Balance After</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for txn in recent_transactions %}
+                        <tr>
+                            <td class="font-monospace small text-primary fw-semibold">{{ txn.reference_no }}</td>
+                            <td class="small">{{ txn.transaction_date | datetime_in }}</td>
+                            <td>
+                                <span class="badge {% if txn.transaction_type == 'Deposit' %}bg-success-subtle text-success{% elif txn.transaction_type == 'Withdrawal' %}bg-danger-subtle text-danger{% else %}bg-primary-subtle text-primary{% endif %}">
+                                    {{ txn.transaction_type }}
+                                </span>
+                            </td>
+                            <td class="small">{{ txn.description }}</td>
+                            <td class="fw-bold {% if txn.transaction_type == 'Deposit' %}text-success{% else %}text-danger{% endif %}">
+                                {% if txn.transaction_type == 'Deposit' %}+{% else %}-{% endif %}{{ txn.amount | inr }}
+                            </td>
+                            <td class="small fw-semibold">{{ txn.balance_after | inr }}</td>
+                            <td>
+                                <span class="badge-{{ txn.status | lower }}">{{ txn.status }}</span>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">No recent transactions recorded.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </section>
+</div>
+{% endblock %}

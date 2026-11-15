@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile & Accounts - BTMS Banking{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="max-w-900 mx-auto">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h4 class="fw-bold text-navy mb-0">Customer Profile & Bank Accounts</h4>
+                <span class="text-muted small">Manage personal details, view KYC compliance, and linked accounts.</span>
+            </div>
+            <a href="{{ url_for('customer.dashboard') }}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+            </a>
+        </div>
+
+        <div class="row g-4">
+            <!-- Profile Card -->
+            <div class="col-md-5">
+                <div class="btms-card p-4 text-center">
+                    <div class="text-primary fs-1 mb-2">
+                        <i class="bi bi-person-circle"></i>
+                    </div>
+                    <h5 class="fw-bold text-navy mb-1">{{ user.name }}</h5>
+                    <span class="badge {% if user.kyc_status == 'Verified' %}bg-success{% else %}bg-warning text-dark{% endif %} px-3 py-1 mb-3">
+                        KYC: {{ user.kyc_status }}
+                    </span>
+
+                    <hr>
+
+                    <div class="text-start small text-muted d-flex flex-column gap-2">
+                        <div>
+                            <strong class="text-dark d-block">Username:</strong>
+                            <span>{{ user.username }}</span>
+                        </div>
+                        <div>
+                            <strong class="text-dark d-block">Account Holder Role:</strong>
+                            <span>Retail Customer</span>
+                        </div>
+                        {% if customer %}
+                        <div>
+                            <strong class="text-dark d-block">Phone:</strong>
+                            <span>{{ customer.phone }}</span>
+                        </div>
+                        <div>
+                            <strong class="text-dark d-block">Email:</strong>
+                            <span>{{ customer.email }}</span>
+                        </div>
+                        <div>
+                            <strong class="text-dark d-block">Date of Birth:</strong>
+                            <span>{{ customer.date_of_birth }}</span>
+                        </div>
+                        <div>
+                            <strong class="text-dark d-block">Address:</strong>
+                            <span>{{ customer.address }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Linked Accounts Card -->
+            <div class="col-md-7">
+                <div class="btms-card p-4">
+                    <h5 class="fw-bold text-navy mb-3"><i class="bi bi-wallet2 text-success me-2"></i>Linked Bank Accounts</h5>
+
+                    <div class="d-flex flex-column gap-3">
+                        {% for acc in accounts %}
+                        <div class="p-3 border rounded bg-light">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <span class="badge bg-primary mb-1">{{ acc.account_type }} Account</span>
+                                    <h6 class="fw-bold font-monospace text-navy mb-0">{{ acc.account_number }}</h6>
+                                    <span class="small text-muted">Masked: {{ acc.masked_number }}</span>
+                                </div>
+                                <span class="badge {% if acc.account_status == 'Active' %}bg-success{% elif acc.account_status == 'Frozen' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                                    {{ acc.account_status }}
+                                </span>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                                <span class="small text-muted">Available Balance:</span>
+                                <strong class="fs-5 text-success">{{ acc.balance | inr }}</strong>
+                            </div>
+
+                            <div class="d-flex gap-2 mt-3">
+                                <a href="{{ url_for('transfer.transfer') }}" class="btn btn-outline-primary btn-sm flex-grow-1">
+                                    <i class="bi bi-send me-1"></i> Transfer
+                                </a>
+                                <a href="{{ url_for('account.balance_enquiry', account_id=acc.account_id) }}" class="btn btn-outline-secondary btn-sm flex-grow-1">
+                                    <i class="bi bi-calculator me-1"></i> Audit
+                                </a>
+                            </div>
+                        </div>
+                        {% else %}
+                        <p class="text-muted small text-center py-3">No bank accounts linked to profile.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

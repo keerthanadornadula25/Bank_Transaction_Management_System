@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Banking Services - Bank Transaction Management System{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center mb-5 max-w-700 mx-auto">
+        <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill fw-semibold">Digital Banking Capabilities</span>
+        <h1 class="fw-bold mt-3 text-navy">BTMS Banking Services</h1>
+        <p class="text-muted">
+            Explore the core modules developed for seamless digital customer transactions, teller operations, and branch management.
+        </p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-4">
+            <div class="btms-card h-100 p-4">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="p-3 bg-primary-subtle text-primary rounded-3">
+                        <i class="bi bi-wallet2 fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold mb-0">Savings & Current Accounts</h5>
+                </div>
+                <p class="text-muted small">
+                    Standardized 16-digit unique account creation with configurable opening balances, branch mapping, and lifecycle states (Active, Frozen, Closed).
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="btms-card h-100 p-4">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="p-3 bg-success-subtle text-success rounded-3">
+                        <i class="bi bi-cash-stack fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold mb-0">Counter & Digital Deposits</h5>
+                </div>
+                <p class="text-muted small">
+                    Instant cash deposits backed by KYC verification, unique tracking reference codes, immediate ledger updates, and downloadable receipts.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="btms-card h-100 p-4">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="p-3 bg-danger-subtle text-danger rounded-3">
+                        <i class="bi bi-cash-coin fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold mb-0">Cash Withdrawals</h5>
+                </div>
+                <p class="text-muted small">
+                    Controlled cash disbursement enforcing minimum balance thresholds, account active status checks, and automated failed attempt audit logging.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="btms-card h-100 p-4">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="p-3 bg-info-subtle text-info rounded-3">
+                        <i class="bi bi-arrow-left-right fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold mb-0">Inter-Account Fund Transfers</h5>
+                </div>
+                <p class="text-muted small">
+                    Atomic multi-party money movements featuring live beneficiary validation, confirmation safeguards, and educational simulated OTP security.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="btms-card h-100 p-4">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="p-3 bg-warning-subtle text-warning rounded-3">
+                        <i class="bi bi-shield-lock-fill fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold mb-0">Manager Approval Escalation</h5>
+                </div>
+                <p class="text-muted small">
+                    Automated security hold on high-value transfers (> ₹50,000) requiring Branch Manager review, remarks, and atomic two-phase execution.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="btms-card h-100 p-4">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="p-3 bg-secondary-subtle text-secondary rounded-3">
+                        <i class="bi bi-file-earmark-bar-graph fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold mb-0">Audit & Statement Exports</h5>
+                </div>
+                <p class="text-muted small">
+                    Complete chronological financial statements, mini-statements, CSV downloads, and read-only compliance dashboards for authorized auditors.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center mt-5">
+        <a href="{{ url_for('auth.login') }}" class="btn btn-primary-btms btn-lg px-4">
+            <i class="bi bi-box-arrow-in-right me-2"></i> Access Services via Portal
+        </a>
+    </div>
+</div>
+{% endblock %}

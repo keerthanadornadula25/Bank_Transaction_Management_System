@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}Cash Withdrawal - BTMS Banking{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="btms-card p-4 p-md-5">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="p-3 bg-danger-subtle text-danger rounded-circle">
+                        <i class="bi bi-box-arrow-up-right fs-3"></i>
+                    </div>
+                    <div>
+                        <h4 class="fw-bold text-navy mb-0">Cash Withdrawal Portal</h4>
+                        <span class="text-muted small">ACID-compliant debit with balance check and daily limit validation</span>
+                    </div>
+                </div>
+
+                <form method="POST" action="{{ url_for('transaction.withdrawal') }}" id="withdrawalForm">
+                    <!-- Account Selection -->
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Source Bank Account</label>
+                        {% if accounts and accounts | length > 0 %}
+                        <select name="account_number" class="form-select" id="withdrawAccSelect" required>
+                            {% for acc in accounts %}
+                            <option value="{{ acc.account_number }}" {% if loop.first %}selected{% endif %}>
+                                {{ acc.account_type }} A/C: {{ acc.masked_number }} (Available: {{ acc.balance | inr }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                        {% else %}
+                        <input type="text" name="account_number" class="form-control" placeholder="Enter 16-digit Account Number" required>
+                        {% endif %}
+                    </div>
+
+                    <!-- Withdrawal Amount -->
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Withdrawal Amount (₹)</label>
+                        <div class="input-group">
+                            <span class="input-group-text fw-bold">₹</span>
+                            <input type="number" step="0.01" min="1.00" name="amount" id="withdrawAmount" class="form-control" placeholder="e.g. 2000.00" required>
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-4">
+                        <label class="form-label small fw-semibold">Transaction Description / Purpose</label>
+                        <input type="text" name="description" class="form-control" placeholder="e.g. ATM or Counter cash withdrawal" value="Cash withdrawal">
+                    </div>
+
+                    <!-- Submit Trigger Button -->
+                    <button type="button" class="btn btn-danger w-100 py-2 fw-semibold" data-bs-toggle="modal" data-bs-target="#confirmWithdrawModal">
+                        <i class="bi bi-check2-circle me-1"></i> Confirm Cash Withdrawal
+                    </button>
+                </form>
+
+                <div class="text-center mt-4 pt-3 border-top">
+                    <a href="{{ url_for('auth.role_dashboard') }}" class="small text-muted text-decoration-none">
+                        <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div class="modal fade" id="confirmWithdrawModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold text-navy"><i class="bi bi-shield-exclamation text-danger me-2"></i>Confirm Cash Withdrawal</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body small text-muted">
+                <p>Are you sure you want to withdraw cash from the selected account?</p>
+                <div class="alert alert-warning py-2">
+                    Row-level locks will ensure sufficient balance before deducting funds atomically.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="document.getElementById('withdrawalForm').submit();">
+                    Yes, Execute Withdrawal
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Receipt Popup Modal -->
+{% if receipt %}
+<div class="modal fade show" id="receiptModal" tabindex="-1" style="display: block; background: rgba(0,0,0,0.5);">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-danger">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title fw-bold"><i class="bi bi-check-circle-fill me-2"></i>BTMS Withdrawal Voucher</h5>
+                <button type="button" class="btn-close btn-close-white" onclick="document.getElementById('receiptModal').style.display='none';"></button>
+            </div>
+            <div class="modal-body p-4" id="printableReceipt">
+                <div class="text-center mb-3">
+                    <h5 class="fw-bold text-navy mb-0">BANK TRANSACTION MANAGEMENT SYSTEM</h5>
+                    <span class="small text-muted">Official Cash Withdrawal Voucher</span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between mb-2 small">
+                    <span class="text-muted">Reference Number:</span>
+                    <strong class="font-monospace text-primary">{{ receipt.reference_no }}</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2 small">
+                    <span class="text-muted">Date & Time:</span>
+                    <span>{{ receipt.date }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2 small">
+                    <span class="text-muted">Account Number:</span>
+                    <strong class="font-monospace">{{ receipt.account_number | mask_acc }}</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2 small">
+                    <span class="text-muted">Account Holder:</span>
+                    <span>{{ receipt.customer_name }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2 small">
+                    <span class="text-muted">Transaction Type:</span>
+                    <span class="badge bg-danger">{{ receipt.transaction_type }}</span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between mb-2 fs-6">
+                    <span class="fw-bold">Amount Withdrawn:</span>
+                    <span class="fw-bold text-danger">-{{ receipt.amount | inr }}</span>
+                </div>
+                <div class="d-flex justify-content-between small">
+                    <span class="text-muted">Remaining Balance:</span>
+                    <strong class="text-navy">{{ receipt.balance_after | inr }}</strong>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-primary btn-sm" onclick="printDocument()">
+                    <i class="bi bi-printer me-1"></i> Print Voucher
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('receiptModal').style.display='none';">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

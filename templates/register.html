@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Customer Registration - BTMS{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="btms-card p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <div class="text-primary fs-1 mb-2"><i class="bi bi-person-plus-fill"></i></div>
+                    <h3 class="fw-bold text-navy">New Customer Registration</h3>
+                    <p class="text-muted small">Open your digital banking account with BTMS</p>
+                </div>
+
+                <div class="alert alert-warning small d-flex align-items-center gap-2 mb-4">
+                    <i class="bi bi-info-circle-fill fs-5"></i>
+                    <div>
+                        <strong>KYC Verification Policy:</strong> Newly registered accounts will have their KYC status initialized as <strong>Pending</strong>. Cash deposits, withdrawals, and fund transfers will remain restricted until verified by authorized bank staff.
+                    </div>
+                </div>
+
+                <form method="POST" action="{{ url_for('auth.register') }}">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Full Legal Name</label>
+                            <input type="text" name="name" class="form-control" placeholder="e.g. Ramesh Chandra" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Date of Birth</label>
+                            <input type="date" name="dob" class="form-control" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Phone Number (10 Digits)</label>
+                            <input type="tel" name="phone" class="form-control" placeholder="e.g. 9876500000" pattern="[0-9]{10}" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Email Address</label>
+                            <input type="email" name="email" class="form-control" placeholder="ramesh@example.com" required>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Residential Address</label>
+                            <textarea name="address" class="form-control" rows="2" placeholder="Full street address, city, state, pin code" required></textarea>
+                        </div>
+
+                        <div class="col-md-12">
+                            <hr class="my-2">
+                            <h6 class="fw-bold text-navy mb-2">Set Up Online Banking Login</h6>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Desired Username</label>
+                            <input type="text" name="username" class="form-control" placeholder="e.g. ramesh_c" required>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Password</label>
+                            <input type="password" name="password" class="form-control" placeholder="Min. 6 chars" minlength="6" required>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Confirm Password</label>
+                            <input type="password" name="confirm_password" class="form-control" placeholder="Re-enter password" minlength="6" required>
+                        </div>
+
+                        <div class="col-12 mt-4">
+                            <button type="submit" class="btn btn-primary-btms w-100 py-2">
+                                <i class="bi bi-check2-circle me-1"></i> Complete Registration
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="text-center mt-4 pt-3 border-top">
+                    <span class="small text-muted">Already registered with BTMS?</span>
+                    <a href="{{ url_for('auth.login') }}" class="small fw-semibold text-primary ms-1">Sign In to Account</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

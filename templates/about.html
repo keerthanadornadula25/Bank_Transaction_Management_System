@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}About - Bank Transaction Management System{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="max-w-900 mx-auto">
+        <div class="text-center mb-5">
+            <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill fw-semibold">Academic Software Engineering Report</span>
+            <h1 class="fw-bold mt-3 text-navy">Bank Transaction Management System (BTMS)</h1>
+            <p class="text-muted lead">
+                A structured, layered architectural web application fulfilling rigorous software engineering standards.
+            </p>
+        </div>
+
+        <div class="btms-card p-4 p-md-5 mb-4">
+            <h4 class="fw-bold text-navy mb-3">1. Communication & Problem Definition</h4>
+            <p class="text-muted">
+                In traditional retail banking workflows, physical ledger records and disconnected spreadsheets introduce human error into calculations, slow customer reconciliation, and leave banks exposed to race conditions. BTMS was conceived to replace paper vouchers with an all-or-nothing, digitally verifiable transactional architecture.
+            </p>
+            <div class="row g-3 mt-2">
+                <div class="col-md-6">
+                    <div class="p-3 bg-light rounded border">
+                        <h6 class="fw-bold text-navy mb-1"><i class="bi bi-people text-primary me-2"></i>Key Stakeholders</h6>
+                        <ul class="small text-muted mb-0 ps-3">
+                            <li>Customers (Retail Banking)</li>
+                            <li>Bank Tellers / Front Desk Staff</li>
+                            <li>Branch Managers (Authorizers)</li>
+                            <li>System Administrators</li>
+                            <li>Auditors & Compliance Officers</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="p-3 bg-light rounded border">
+                        <h6 class="fw-bold text-navy mb-1"><i class="bi bi-bullseye text-danger me-2"></i>Core Objectives</h6>
+                        <ul class="small text-muted mb-0 ps-3">
+                            <li>Eliminate balance ledger errors</li>
+                            <li>Strict ACID transaction guarantees</li>
+                            <li>Multi-tier Role-Based Access Control</li>
+                            <li>High-value transfer escalation rules</li>
+                            <li>Tamper-evident audit logging</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="btms-card p-4 p-md-5 mb-4">
+            <h4 class="fw-bold text-navy mb-3">2. System Architecture & Modeling</h4>
+            <p class="text-muted">
+                BTMS adheres to a classic 4-layer enterprise architecture ensuring clean separation of concerns, high testability, and isolation of sensitive financial business logic:
+            </p>
+            <div class="table-responsive">
+                <table class="table table-bordered small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Layer</th>
+                            <th>Technologies</th>
+                            <th>Responsibility</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="fw-bold">Client Layer</td>
+                            <td>HTML5, CSS3, Vanilla JS, Bootstrap 5</td>
+                            <td>Responsive banking dashboards, modals, Chart.js visualizations, simulated alerts</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">Controller / API Layer</td>
+                            <td>Python Flask Blueprints</td>
+                            <td>HTTP routing, input parsing, session management, RBAC enforcement</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">Service Layer</td>
+                            <td>Python Decimal, Business Rules</td>
+                            <td>ACID transfer orchestration, KYC validation, limit checks, OTP verification</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">Data Layer</td>
+                            <td>MySQL InnoDB / mysql-connector-python</td>
+                            <td>Row-level locking (<span class="font-monospace">FOR UPDATE</span>), referential integrity, audit logs</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="btms-card p-4 p-md-5">
+            <h4 class="fw-bold text-navy mb-3">3. ACID Guarantees & Balance Verification</h4>
+            <p class="text-muted">
+                Financial balances are maintained using exact <code>DECIMAL(15,2)</code> arithmetic. Every transaction satisfies the fundamental banking balance equation:
+            </p>
+            <div class="p-3 bg-primary-subtle text-primary rounded fw-bold text-center font-monospace mb-3">
+                Closing Balance = Opening Balance + Total Deposits - Total Withdrawals - Transfers Out + Transfers In
+            </div>
+            <p class="text-muted small mb-0">
+                During concurrent operations, database rows are locked in a deterministic ascending ID sequence to eliminate deadlocks and prevent double-spending anomalies.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

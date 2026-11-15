@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}Transaction History - BTMS Banking{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h3 class="fw-bold text-navy mb-1">Transaction History & Statements</h3>
+            <span class="text-muted small">Comprehensive chronological financial ledger with search and filtering.</span>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('transaction.export_statement_csv') }}" class="btn btn-outline-success btn-sm">
+                <i class="bi bi-file-earmark-spreadsheet me-1"></i> Export CSV
+            </a>
+            <button class="btn btn-outline-secondary btn-sm" onclick="printDocument()">
+                <i class="bi bi-printer me-1"></i> Print Statement
+            </button>
+        </div>
+    </div>
+
+    <!-- Filters Section -->
+    <div class="btms-card mb-4 p-3">
+        <form method="GET" action="{{ url_for('transaction.history') }}" class="row g-2 align-items-end">
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Start Date</label>
+                <input type="date" name="start_date" class="form-control form-control-sm" value="{{ filters.start_date or '' }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">End Date</label>
+                <input type="date" name="end_date" class="form-control form-control-sm" value="{{ filters.end_date or '' }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Transaction Type</label>
+                <select name="type" class="form-select form-select-sm">
+                    <option value="ALL" {% if filters.type == 'ALL' %}selected{% endif %}>All Types</option>
+                    <option value="Deposit" {% if filters.type == 'Deposit' %}selected{% endif %}>Deposit</option>
+                    <option value="Withdrawal" {% if filters.type == 'Withdrawal' %}selected{% endif %}>Withdrawal</option>
+                    <option value="Transfer" {% if filters.type == 'Transfer' %}selected{% endif %}>Transfer</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Status</label>
+                <select name="status" class="form-select form-select-sm">
+                    <option value="ALL" {% if filters.status == 'ALL' %}selected{% endif %}>All Statuses</option>
+                    <option value="Completed" {% if filters.status == 'Completed' %}selected{% endif %}>Completed</option>
+                    <option value="Pending" {% if filters.status == 'Pending' %}selected{% endif %}>Pending</option>
+                    <option value="Failed" {% if filters.status == 'Failed' %}selected{% endif %}>Failed</option>
+                    <option value="Reversed" {% if filters.status == 'Reversed' %}selected{% endif %}>Reversed</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Search Keywords</label>
+                <input type="text" name="search" class="form-control form-control-sm" placeholder="Ref No / Description" value="{{ filters.search or '' }}">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary-btms btn-sm w-100">
+                    <i class="bi bi-filter me-1"></i> Apply Filters
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Transactions Table -->
+    <div class="btms-card p-0 overflow-hidden">
+        <div class="table-responsive">
+            <table class="btms-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Transaction ID</th>
+                        <th>Reference Number</th>
+                        <th>Date & Time</th>
+                        <th>Type</th>
+                        <th>Description</th>
+                        <th class="text-end">Amount</th>
+                        <th class="text-end">Balance After</th>
+                        <th>Status</th>
+                        <th class="text-center">Receipt</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in transactions %}
+                    <tr>
+                        <td class="small font-monospace text-muted">{{ t.transaction_id[:8] }}...</td>
+                        <td class="font-monospace small text-primary fw-semibold">{{ t.reference_no }}</td>
+                        <td class="small">{{ t.transaction_date | datetime_in }}</td>
+                        <td>
+                            <span class="badge {% if t.transaction_type == 'Deposit' %}bg-success-subtle text-success{% elif t.transaction_type == 'Withdrawal' %}bg-danger-subtle text-danger{% else %}bg-primary-subtle text-primary{% endif %}">
+                                {{ t.transaction_type }}
+                            </span>
+                        </td>
+                        <td class="small text-truncate" style="max-width: 250px;">{{ t.description }}</td>
+                        <td class="text-end fw-bold {% if t.transaction_type == 'Deposit' %}text-success{% else %}text-danger{% endif %}">
+                            {% if t.transaction_type == 'Deposit' %}+{% else %}-{% endif %}{{ t.amount | inr }}
+                        </td>
+                        <td class="text-end small fw-semibold">{{ t.balance_after | inr }}</td>
+                        <td>
+                            <span class="badge-{{ t.status | lower }}">{{ t.status }}</span>
+                        </td>
+                        <td class="text-center">
+                            <button class="btn btn-outline-secondary btn-sm py-0 px-2" data-bs-toggle="modal" data-bs-target="#receiptModal{{ loop.index }}" title="View Receipt">
+                                <i class="bi bi-receipt"></i>
+                            </button>
+                        </td>
+                    </tr>
+
+                    <!-- Transaction Receipt Modal -->
+                    <div class="modal fade" id="receiptModal{{ loop.index }}" tabindex="-1">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title fw-bold text-navy"><i class="bi bi-shield-check text-success me-2"></i>Official Transaction Receipt</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body p-4">
+                                    <div class="text-center mb-3">
+                                        <h5 class="fw-bold text-navy mb-0">BANK TRANSACTION MANAGEMENT SYSTEM</h5>
+                                        <span class="small text-muted">Electronic Ledger Acknowledgment</span>
+                                    </div>
+                                    <hr>
+                                    <div class="d-flex justify-content-between mb-2 small">
+                                        <span class="text-muted">Reference Number:</span>
+                                        <strong class="font-monospace text-primary">{{ t.reference_no }}</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-2 small">
+                                        <span class="text-muted">Transaction ID:</span>
+                                        <span class="font-monospace">{{ t.transaction_id }}</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-2 small">
+                                        <span class="text-muted">Timestamp:</span>
+                                        <span>{{ t.transaction_date | datetime_in }}</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-2 small">
+                                        <span class="text-muted">Transaction Type:</span>
+                                        <span class="badge bg-secondary">{{ t.transaction_type }}</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-2 small">
+                                        <span class="text-muted">Description:</span>
+                                        <span>{{ t.description }}</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-2 small">
+                                        <span class="text-muted">Status:</span>
+                                        <span class="badge-{{ t.status | lower }}">{{ t.status }}</span>
+                                    </div>
+                                    <hr>
+                                    <div class="d-flex justify-content-between fs-6">
+                                        <span class="fw-bold">Amount:</span>
+                                        <span class="fw-bold {% if t.transaction_type == 'Deposit' %}text-success{% else %}text-danger{% endif %}">
+                                            {% if t.transaction_type == 'Deposit' %}+{% else %}-{% endif %}{{ t.amount | inr }}
+                                        </span>
+                                    </div>
+                                    <div class="d-flex justify-content-between small text-muted">
+                                        <span>Balance After:</span>
+                                        <strong class="text-navy">{{ t.balance_after | inr }}</strong>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-outline-primary btn-sm" onclick="printDocument()">
+                                        <i class="bi bi-printer me-1"></i> Print
+                                    </button>
+                                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <tr>
+                        <td colspan="9" class="text-center text-muted py-5">
+                            <i class="bi bi-inbox display-6 d-block mb-2"></i>
+                            No transaction records found matching the applied criteria.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mt-3 small text-muted">
+        <span>Showing {{ transactions | length }} transaction records</span>
+        <a href="{{ url_for('auth.role_dashboard') }}" class="text-decoration-none">
+            <i class="bi bi-arrow-left me-1"></i> Return to Dashboard
+        </a>
+    </div>
+</div>
+{% endblock %}

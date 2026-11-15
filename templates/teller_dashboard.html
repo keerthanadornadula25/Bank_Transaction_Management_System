@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+
+{% block title %}Bank Teller Dashboard - BTMS Banking{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+    <!-- Teller Sidebar -->
+    <aside class="dashboard-sidebar">
+        <div class="px-4 py-2 border-bottom border-secondary border-opacity-25 mb-3">
+            <span class="badge bg-info-subtle text-info small px-2 py-1">Teller Workstation</span>
+            <div class="fw-bold text-white fs-6 mt-1 text-truncate">{{ user.name }}</div>
+            <span class="small text-secondary">Branch: Mumbai Main (1001)</span>
+        </div>
+
+        <span class="sidebar-heading">Operations</span>
+        <ul class="sidebar-menu">
+            <li><a href="{{ url_for('teller.dashboard') }}" class="sidebar-link active"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+            <li><a href="{{ url_for('teller.search_customer') }}" class="sidebar-link"><i class="bi bi-search"></i> Search Customers</a></li>
+            <li><a href="#kycSection" class="sidebar-link"><i class="bi bi-person-check"></i> Verify KYC</a></li>
+        </ul>
+
+        <span class="sidebar-heading">Counter Services</span>
+        <ul class="sidebar-menu">
+            <li><a href="{{ url_for('transaction.deposit') }}" class="sidebar-link"><i class="bi bi-box-arrow-in-down-right"></i> Cash Deposit</a></li>
+            <li><a href="{{ url_for('transaction.withdrawal') }}" class="sidebar-link"><i class="bi bi-box-arrow-up-right"></i> Cash Withdrawal</a></li>
+        </ul>
+
+        <span class="sidebar-heading">Auditing & Security</span>
+        <ul class="sidebar-menu">
+            <li><a href="{{ url_for('transaction.history') }}" class="sidebar-link"><i class="bi bi-journal-text"></i> Daily Teller Logs</a></li>
+            <li><a href="#failedTxnSection" class="sidebar-link"><i class="bi bi-exclamation-octagon"></i> Failed Transactions</a></li>
+        </ul>
+
+        <div class="mt-auto p-3">
+            <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger btn-sm w-100">
+                <i class="bi bi-box-arrow-right me-1"></i> Logout
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <section class="dashboard-content">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+            <div>
+                <h3 class="fw-bold text-navy mb-1">Teller Portal: {{ user.name }}</h3>
+                <span class="text-muted small">Process customer counter deposits, withdrawals, customer lookups, and KYC verifications.</span>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('transaction.deposit') }}" class="btn btn-success btn-sm">
+                    <i class="bi bi-plus-circle me-1"></i> Counter Deposit
+                </a>
+                <a href="{{ url_for('transaction.withdrawal') }}" class="btn btn-danger btn-sm">
+                    <i class="bi bi-dash-circle me-1"></i> Counter Withdrawal
+                </a>
+            </div>
+        </div>
+
+        <!-- Metric Stat Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-xl-3">
+                <div class="btms-card stat-card green mb-0">
+                    <span class="stat-label">Today's Deposits</span>
+                    <div class="stat-value text-success">{{ today_deposits | inr }}</div>
+                    <div class="mt-2 small text-muted">Counter cash received</div>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-xl-3">
+                <div class="btms-card stat-card red mb-0">
+                    <span class="stat-label">Today's Withdrawals</span>
+                    <div class="stat-value text-danger">{{ today_withdrawals | inr }}</div>
+                    <div class="mt-2 small text-muted">Counter cash disbursed</div>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-xl-3">
+                <div class="btms-card stat-card mb-0">
+                    <span class="stat-label">Total Transactions</span>
+                    <div class="stat-value text-primary">{{ total_transactions }}</div>
+                    <div class="mt-2 small text-muted">Across all accounts</div>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-xl-3">
+                <div class="btms-card stat-card orange mb-0">
+                    <span class="stat-label">Pending KYC</span>
+                    <div class="stat-value text-warning">{{ pending_kyc_count }}</div>
+                    <div class="mt-2 small text-muted">Requires verification</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Customer Search Bar Section -->
+        <div class="btms-card mb-4" id="searchSection">
+            <h5 class="fw-bold text-navy mb-3"><i class="bi bi-search text-primary me-2"></i>Quick Customer & Account Lookup</h5>
+            <form method="GET" action="{{ url_for('teller.search_customer') }}" class="row g-2">
+                <div class="col-md-9">
+                    <input type="text" name="q" class="form-control" placeholder="Search by 16-digit Account Number, Customer Name, or 10-digit Phone..." value="{{ search_query or '' }}">
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary-btms w-100">
+                        <i class="bi bi-search me-1"></i> Search Customer
+                    </button>
+                </div>
+            </form>
+
+            {% if search_results is defined and search_results %}
+            <div class="table-responsive mt-3">
+                <table class="btms-table">
+                    <thead>
+                        <tr>
+                            <th>Account Number</th>
+                            <th>Customer Name</th>
+                            <th>Phone</th>
+                            <th>Type</th>
+                            <th>Balance</th>
+                            <th>KYC Status</th>
+                            <th>Account Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for res in search_results %}
+                        <tr>
+                            <td class="font-monospace fw-bold text-primary">{{ res.account_number }}</td>
+                            <td>{{ res.customer_name }}</td>
+                            <td class="small text-muted">{{ res.phone }}</td>
+                            <td><span class="badge bg-secondary">{{ res.account_type }}</span></td>
+                            <td class="fw-bold text-success">{{ res.balance | inr }}</td>
+                            <td>
+                                <span class="badge {% if res.kyc_status == 'Verified' %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                                    {{ res.kyc_status }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge {% if res.account_status == 'Active' %}bg-success{% else %}bg-danger{% endif %}">
+                                    {{ res.account_status }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% elif search_query %}
+            <div class="alert alert-warning small mt-3 mb-0">No customers found matching "{{ search_query }}".</div>
+            {% endif %}
+        </div>
+
+        <!-- Weekly Chart & Pending KYC Section -->
+        <div class="row g-4 mb-4">
+            <!-- Teller Chart -->
+            <div class="col-lg-7">
+                <div class="btms-card h-100">
+                    <h5 class="fw-bold text-navy mb-3">Counter Cash Flow Dynamics</h5>
+                    <canvas id="tellerDailyChart" height="130"></canvas>
+                </div>
+            </div>
+
+            <!-- Pending KYC Verification Queue -->
+            <div class="col-lg-5" id="kycSection">
+                <div class="btms-card h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold text-navy mb-0">
+                            <i class="bi bi-person-check-fill text-warning me-2"></i>Pending KYC Queue
+                        </h5>
+                        <span class="badge bg-warning text-dark">{{ pending_kyc_list | length }}</span>
+                    </div>
+
+                    <div class="d-flex flex-column gap-3" style="max-height: 300px; overflow-y: auto;">
+                        {% for cust in pending_kyc_list %}
+                        <div class="p-3 border rounded bg-light">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="fw-bold text-navy mb-1">{{ cust.name }}</h6>
+                                    <span class="small text-muted d-block"><i class="bi bi-telephone me-1"></i>{{ cust.phone }}</span>
+                                    <span class="small text-muted d-block"><i class="bi bi-envelope me-1"></i>{{ cust.email }}</span>
+                                    <span class="small text-muted d-block"><i class="bi bi-geo-alt me-1"></i>{{ cust.address }}</span>
+                                </div>
+                                <form method="POST" action="{{ url_for('teller.verify_kyc', customer_id=cust.customer_id) }}">
+                                    <button type="submit" class="btn btn-success btn-sm">
+                                        <i class="bi bi-check2-circle me-1"></i> Verify KYC
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="text-center text-muted py-4">
+                            <i class="bi bi-check2-all display-6 text-success d-block mb-2"></i>
+                            <span class="small">All registered customers are currently KYC verified!</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Failed Transactions & Security Warnings -->
+        <div class="btms-card" id="failedTxnSection">
+            <h5 class="fw-bold text-danger mb-3">
+                <i class="bi bi-shield-slash-fill me-2"></i>Failed Transactions & Security Alerts
+            </h5>
+            <div class="table-responsive">
+                <table class="btms-table">
+                    <thead>
+                        <tr>
+                            <th>Log ID</th>
+                            <th>Timestamp</th>
+                            <th>Attempted Amount</th>
+                            <th>Transaction Type</th>
+                            <th>Rejection Reason</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for fail in failed_transactions %}
+                        <tr>
+                            <td class="font-monospace small">#{{ fail.log_id }}</td>
+                            <td class="small">{{ fail.attempted_at | datetime_in }}</td>
+                            <td class="fw-bold text-danger">{{ fail.amount | inr }}</td>
+                            <td><span class="badge bg-secondary">{{ fail.transaction_type }}</span></td>
+                            <td class="small text-danger fw-semibold">{{ fail.reason }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-3">No failed transaction anomalies recorded.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </section>
+</div>
+{% endblock %}
