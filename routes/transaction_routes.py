@@ -6,6 +6,7 @@ Handles deposit, withdrawal, transaction history, statement generation, CSV expo
 
 import csv
 import io
+from datetime import datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from flask import Blueprint, render_template, request, session, redirect, url_for, flash, jsonify, Response
 from services.auth_service import login_required, auditor_readonly
@@ -126,7 +127,7 @@ def history():
 @transaction_bp.route('/statements')
 @login_required
 def statements():
-    """Account Statement Generation & Print View."""
+    """Account Statement Generation, Date Range Filtering & Print/PDF View."""
     user = session['user']
     role = user.get('role', '').upper()
 
@@ -134,20 +135,51 @@ def statements():
     primary_acc = accounts[0] if accounts else None
     account_id = primary_acc['account_id'] if primary_acc else None
 
-    transactions = get_transaction_history(account_id=account_id)
+    period = request.args.get('period', 'all')
+    custom_start = request.args.get('start_date', '').strip()
+    custom_end = request.args.get('end_date', '').strip()
+
+    today = datetime.now().date()
+    start_date = None
+    end_date = None
+
+    if period == '1m':
+        start_date = (today - timedelta(days=30)).strftime('%Y-%m-%d')
+        end_date = today.strftime('%Y-%m-%d')
+    elif period == '2m':
+        start_date = (today - timedelta(days=60)).strftime('%Y-%m-%d')
+        end_date = today.strftime('%Y-%m-%d')
+    elif period == '3m':
+        start_date = (today - timedelta(days=90)).strftime('%Y-%m-%d')
+        end_date = today.strftime('%Y-%m-%d')
+    elif period == '6m':
+        start_date = (today - timedelta(days=180)).strftime('%Y-%m-%d')
+        end_date = today.strftime('%Y-%m-%d')
+    elif period == 'custom':
+        start_date = custom_start if custom_start else None
+        end_date = custom_end if custom_end else None
+
+    transactions = get_transaction_history(
+        account_id=account_id,
+        start_date=start_date,
+        end_date=end_date
+    )
 
     return render_template(
         'statements.html',
         user=user,
         accounts=accounts,
         primary_acc=primary_acc,
-        transactions=transactions
+        transactions=transactions,
+        selected_period=period,
+        start_date=custom_start or (start_date if period != 'all' else ''),
+        end_date=custom_end or (end_date if period != 'all' else '')
     )
 
 @transaction_bp.route('/export/statement')
 @login_required
 def export_statement_csv():
-    """Exports transaction statement as a CSV download."""
+    """Exports transaction statement as a CSV download with optional date filtering."""
     user = session['user']
     role = user.get('role', '').upper()
 
@@ -157,7 +189,21 @@ def export_statement_csv():
         if accounts:
             account_id = accounts[0]['account_id']
 
-    txns = get_transaction_history(account_id=account_id)
+    period = request.args.get('period', 'all')
+    start_date = request.args.get('start_date')
+    end_date = request.args.get('end_date')
+
+    if period in ('1m', '2m', '3m', '6m'):
+        today = datetime.now().date()
+        days_map = {'1m': 30, '2m': 60, '3m': 90, '6m': 180}
+        start_date = (today - timedelta(days=days_map[period])).strftime('%Y-%m-%d')
+        end_date = today.strftime('%Y-%m-%d')
+
+    txns = get_transaction_history(
+        account_id=account_id,
+        start_date=start_date,
+        end_date=end_date
+    )
 
     output = io.StringIO()
     writer = csv.writer(output)

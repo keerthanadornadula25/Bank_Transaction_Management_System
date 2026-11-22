@@ -4,16 +4,19 @@
 
 {% block content %}
 <div class="container py-5">
-    <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 no-print">
         <div>
             <h4 class="fw-bold text-navy mb-0">Official Account Statement</h4>
-            <span class="text-muted small">Printable bank statement formatted for official financial verification.</span>
+            <span class="text-muted small">Printable and downloadable bank statement with customizable date range.</span>
         </div>
-        <div class="d-flex gap-2">
+        <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-danger btn-sm" onclick="downloadStatementPDF()">
+                <i class="bi bi-file-earmark-pdf me-1"></i> Download PDF
+            </button>
             <button class="btn btn-primary-btms btn-sm" onclick="printDocument()">
                 <i class="bi bi-printer me-1"></i> Print Statement
             </button>
-            <a href="{{ url_for('transaction.export_statement_csv') }}" class="btn btn-outline-success btn-sm">
+            <a href="{{ url_for('transaction.export_statement_csv', period=selected_period, start_date=start_date, end_date=end_date) }}" class="btn btn-outline-success btn-sm">
                 <i class="bi bi-file-earmark-spreadsheet me-1"></i> Download CSV
             </a>
             <a href="{{ url_for('auth.role_dashboard') }}" class="btn btn-outline-secondary btn-sm">
@@ -22,8 +25,50 @@
         </div>
     </div>
 
+    <!-- Date Range Selection Card (no-print) -->
+    <div class="btms-card p-4 mb-4 no-print border-start border-4 border-primary">
+        <form method="GET" action="{{ url_for('transaction.statements') }}" id="statementFilterForm">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold small text-navy">
+                        <i class="bi bi-calendar-range me-1 text-primary"></i> Select Statement Period:
+                    </label>
+                    <select class="form-select form-select-sm" name="period" id="periodSelect" onchange="toggleCustomDates()">
+                        <option value="1m" {% if selected_period == '1m' %}selected{% endif %}>Last 1 Month</option>
+                        <option value="2m" {% if selected_period == '2m' %}selected{% endif %}>Last 2 Months</option>
+                        <option value="3m" {% if selected_period == '3m' %}selected{% endif %}>Last 3 Months</option>
+                        <option value="6m" {% if selected_period == '6m' %}selected{% endif %}>Last 6 Months</option>
+                        <option value="custom" {% if selected_period == 'custom' %}selected{% endif %}>Custom Date Range</option>
+                        <option value="all" {% if selected_period == 'all' %}selected{% endif %}>All Transactions</option>
+                    </select>
+                </div>
+                
+                <div class="col-md-3" id="startDateCol" style="display: {% if selected_period == 'custom' %}block{% else %}none{% endif %};">
+                    <label class="form-label fw-semibold small text-navy">Start Date:</label>
+                    <input type="date" class="form-control form-control-sm" name="start_date" id="startDateInput" value="{{ start_date or '' }}">
+                </div>
+
+                <div class="col-md-3" id="endDateCol" style="display: {% if selected_period == 'custom' %}block{% else %}none{% endif %};">
+                    <label class="form-label fw-semibold small text-navy">End Date:</label>
+                    <input type="date" class="form-control form-control-sm" name="end_date" id="endDateInput" value="{{ end_date or '' }}">
+                </div>
+
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary-btms btn-sm w-100">
+                        <i class="bi bi-funnel me-1"></i> Apply Filter
+                    </button>
+                    {% if selected_period != 'all' %}
+                    <a href="{{ url_for('transaction.statements') }}" class="btn btn-outline-secondary btn-sm" title="Reset filter">
+                        <i class="bi bi-x-circle"></i>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </form>
+    </div>
+
     <!-- Official Printable Statement Paper Card -->
-    <div class="btms-card p-4 p-md-5">
+    <div class="btms-card p-4 p-md-5" id="printableStatementCard">
         <!-- Bank Letterhead -->
         <div class="row align-items-center pb-4 mb-4 border-bottom">
             <div class="col-8">
@@ -42,23 +87,36 @@
         <div class="row g-3 mb-4 p-3 bg-light rounded border">
             <div class="col-md-6">
                 <span class="small text-muted d-block">Account Holder:</span>
-                <strong class="fs-6 text-navy">{{ user.name }}</strong>
+                <strong class="fs-6 text-navy" id="statementCustName">{{ user.name }}</strong>
                 <span class="small text-muted d-block mt-1">Customer ID: CUST-{{ "%04d" | format(user.user_id) if user.user_id else '0001' }}</span>
             </div>
             <div class="col-md-6 text-md-end">
                 <span class="small text-muted d-block">Account Number:</span>
-                <strong class="fs-6 font-monospace text-primary">{{ primary_acc.account_number if primary_acc else '1001000000001042' }}</strong>
-                <span class="small text-muted d-block mt-1">Account Type: {{ primary_acc.account_type if primary_acc else 'Savings' }} | Status: Active</span>
+                <strong class="fs-6 font-monospace text-primary" id="statementAccNo">{{ primary_acc.account_number if primary_acc else '1001000000001042' }}</strong>
+                <span class="small text-muted d-block mt-1">
+                    Account Type: {{ primary_acc.account_type if primary_acc else 'Savings' }} | Status: Active | 
+                    <span class="text-primary fw-semibold" id="statementPeriodLabel">
+                        Period: 
+                        {% if selected_period == '1m' %}Last 1 Month
+                        {% elif selected_period == '2m' %}Last 2 Months
+                        {% elif selected_period == '3m' %}Last 3 Months
+                        {% elif selected_period == '6m' %}Last 6 Months
+                        {% elif selected_period == 'custom' %}{{ start_date or 'Start' }} to {{ end_date or 'End' }}
+                        {% else %}All History
+                        {% endif %}
+                    </span>
+                </span>
             </div>
         </div>
 
         <!-- Statement Table -->
         <div class="table-responsive">
-            <table class="btms-table">
+            <table class="btms-table" id="statementTable">
                 <thead>
                     <tr>
                         <th>Date & Time</th>
-                        <th>Reference Number</th>
+                        <th>Transaction ID</th>
+                        <th>Type</th>
                         <th>Description / Channel</th>
                         <th class="text-end">Debit (INR)</th>
                         <th class="text-end">Credit (INR)</th>
@@ -70,6 +128,11 @@
                     <tr>
                         <td class="small">{{ t.transaction_date | datetime_in }}</td>
                         <td class="small font-monospace text-primary">{{ t.reference_no }}</td>
+                        <td class="small">
+                            <span class="badge {% if t.transaction_type == 'Deposit' %}bg-success-subtle text-success border border-success{% elif t.transaction_type == 'Withdrawal' %}bg-danger-subtle text-danger border border-danger{% else %}bg-primary-subtle text-primary border border-primary{% endif %}">
+                                {{ t.transaction_type }}
+                            </span>
+                        </td>
                         <td class="small">{{ t.description }}</td>
                         <td class="text-end text-danger fw-semibold">
                             {% if t.transaction_type in ('Withdrawal', 'Transfer') and not ('received' in t.description.lower() or 'cr' in t.reference_no.lower()) %}
@@ -85,7 +148,7 @@
                     </tr>
                     {% else %}
                     <tr>
-                        <td colspan="6" class="text-center text-muted py-4">No statement transaction entries available.</td>
+                        <td colspan="7" class="text-center text-muted py-4">No transactions found within the selected statement period.</td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -107,4 +170,133 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function toggleCustomDates() {
+    const period = document.getElementById('periodSelect').value;
+    const startCol = document.getElementById('startDateCol');
+    const endCol = document.getElementById('endDateCol');
+    if (period === 'custom') {
+        startCol.style.display = 'block';
+        endCol.style.display = 'block';
+    } else {
+        startCol.style.display = 'none';
+        endCol.style.display = 'none';
+        document.getElementById('statementFilterForm').submit();
+    }
+}
+
+function downloadStatementPDF() {
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert("PDF generator component is loading. Opening print preview instead.");
+        window.print();
+        return;
+    }
+
+    try {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF('p', 'pt', 'a4');
+
+        // Header Branding
+        doc.setFillColor(15, 23, 42); // Primary Navy #0F172A
+        doc.rect(0, 0, 595.28, 70, 'F');
+
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(16);
+        doc.setFont('helvetica', 'bold');
+        doc.text("BANK TRANSACTION MANAGEMENT SYSTEM", 40, 32);
+
+        doc.setFontSize(9);
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(180, 200, 230);
+        doc.text("Official Account Statement | Mumbai Main Branch (IFSC: BTMS0001001)", 40, 48);
+
+        // Account Details Box
+        doc.setTextColor(30, 41, 59);
+        doc.setFontSize(10);
+        doc.setFont('helvetica', 'bold');
+        doc.text("Customer Name: " + "{{ user.name }}", 40, 95);
+        doc.setFont('helvetica', 'normal');
+        doc.text("Customer ID: CUST-{{ '%04d' | format(user.user_id) if user.user_id else '0001' }}", 40, 110);
+        doc.text("Account Number: " + "{{ primary_acc.account_number if primary_acc else '1001000000001042' }}", 340, 95);
+        
+        const periodElem = document.getElementById('statementPeriodLabel');
+        const periodText = periodElem ? periodElem.textContent.replace('Period:', '').trim() : 'All History';
+        doc.text("Period: " + periodText, 340, 110);
+
+        doc.setDrawColor(226, 232, 240);
+        doc.line(40, 122, 555, 122);
+
+        // Extract table rows for PDF
+        const table = document.getElementById('statementTable');
+        const rows = [];
+        const trs = table.querySelectorAll('tbody tr');
+        
+        trs.forEach(tr => {
+            const tds = tr.querySelectorAll('td');
+            if (tds.length >= 7) {
+                rows.push([
+                    tds[0].innerText.trim(),
+                    tds[1].innerText.trim(),
+                    tds[2].innerText.trim(),
+                    tds[3].innerText.trim(),
+                    tds[4].innerText.trim(),
+                    tds[5].innerText.trim(),
+                    tds[6].innerText.trim()
+                ]);
+            }
+        });
+
+        if (rows.length === 0) {
+            rows.push(["-", "-", "-", "No transactions found within the selected statement period.", "-", "-", "-"]);
+        }
+
+        doc.autoTable({
+            startY: 130,
+            head: [['Date & Time', 'Transaction ID', 'Type', 'Description', 'Debit (INR)', 'Credit (INR)', 'Balance (INR)']],
+            body: rows,
+            theme: 'striped',
+            headStyles: {
+                fillColor: [15, 23, 42],
+                textColor: [255, 255, 255],
+                fontStyle: 'bold',
+                fontSize: 8,
+                halign: 'left'
+            },
+            columnStyles: {
+                0: { cellWidth: 80, fontSize: 8 },
+                1: { cellWidth: 75, fontSize: 8 },
+                2: { cellWidth: 55, fontSize: 8 },
+                3: { cellWidth: 125, fontSize: 8 },
+                4: { cellWidth: 60, halign: 'right', fontSize: 8, textColor: [220, 38, 38] },
+                5: { cellWidth: 60, halign: 'right', fontSize: 8, textColor: [22, 163, 74] },
+                6: { cellWidth: 65, halign: 'right', fontSize: 8, fontStyle: 'bold' }
+            },
+            styles: {
+                font: 'helvetica',
+                fontSize: 8,
+                cellPadding: 4,
+                overflow: 'linebreak'
+            },
+            margin: { left: 40, right: 40 }
+        });
+
+        // Add Signatory & Disclaimer at bottom
+        const finalY = doc.lastAutoTable ? (doc.lastAutoTable.finalY + 30) : 300;
+        doc.setFontSize(8);
+        doc.setTextColor(100, 116, 139);
+        doc.text("Computer Generated Statement: Verified against the BTMS core database ledger.", 40, Math.min(finalY, 780));
+        doc.text("All amounts are in Indian Rupee (INR). Calculated with exact Decimal precision.", 40, Math.min(finalY + 12, 792));
+
+        const filename = "BTMS_Mini_Statement_{{ primary_acc.account_number if primary_acc else '1001000000001042' }}_{{ selected_period }}.pdf";
+        doc.save(filename);
+    } catch (err) {
+        console.error("PDF generation failed: ", err);
+        alert("Generating PDF... Opening print dialog.");
+        window.print();
+    }
+}
+</script>
 {% endblock %}

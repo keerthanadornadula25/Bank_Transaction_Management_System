@@ -305,10 +305,14 @@ def get_transaction_history(account_id: int = None, start_date: str = None, end_
             txns = [t for t in txns if t['transaction_type'].lower() == txn_type.lower()]
         if status and status != 'ALL':
             txns = [t for t in txns if t['status'].lower() == status.lower()]
+        if start_date:
+            txns = [t for t in txns if str(t.get('transaction_date', ''))[:10] >= str(start_date)[:10]]
+        if end_date:
+            txns = [t for t in txns if str(t.get('transaction_date', ''))[:10] <= str(end_date)[:10]]
         if search:
             s = search.lower()
             txns = [t for t in txns if s in t.get('description', '').lower() or s in t.get('reference_no', '').lower()]
-        txns.sort(key=lambda x: x['transaction_date'], reverse=True)
+        txns.sort(key=lambda x: str(x['transaction_date']), reverse=True)
         return txns
 
     query = "SELECT * FROM TRANSACTION WHERE 1=1"
